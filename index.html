@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -18,39 +18,60 @@
                 <h1 v-text="sitename"></h1>
                 <p class="tagline">Book afternoon classes across the city</p>
             </div>
+            <!-- only clickable once something is in the cart -->
+            <button v-on:click="toggleCart" v-bind:disabled="cart.length === 0">
+                <i class="fa fa-shopping-cart"></i>
+                <span v-if="showLessons">Cart ({{ cart.length }})</span>
+                <span v-else>Back to lessons</span>
+            </button>
         </header>
         <p class="divider">✦</p>
 
-        <!-- sort options, v-model keeps these in sync with sortType and ascending -->
-        <div class="sort">
-            <label>Sort by
-                <select v-model="sortType">
-                    <option value="subject">Subject</option>
-                    <option value="location">Location</option>
-                    <option value="price">Price</option>
-                    <option value="spaces">Spaces</option>
-                </select>
-            </label>
-            <label><input type="radio" v-bind:value="true" v-model="ascending"> Ascending</label>
-            <label><input type="radio" v-bind:value="false" v-model="ascending"> Descending</label>
+        <!-- lessons page -->
+        <div v-if="showLessons">
+            <!-- sort options, v-model keeps these in sync with sortType and ascending -->
+            <div class="sort">
+                <label>Sort by
+                    <select v-model="sortType">
+                        <option value="subject">Subject</option>
+                        <option value="location">Location</option>
+                        <option value="price">Price</option>
+                        <option value="spaces">Spaces</option>
+                    </select>
+                </label>
+                <label><input type="radio" v-bind:value="true" v-model="ascending"> Ascending</label>
+                <label><input type="radio" v-bind:value="false" v-model="ascending"> Descending</label>
+            </div>
+
+            <!-- one row for each lesson -->
+            <div class="lessons">
+                <div class="lesson" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+                    <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
+                    <div class="lesson-info">
+                        <h2 v-text="lesson.subject"></h2>
+                        <p><i class="fa fa-map-marker"></i> {{ lesson.location }}</p>
+                    </div>
+                    <div class="lesson-numbers">
+                        <p class="price">£{{ lesson.price }}</p>
+                        <p>Spaces left: {{ lesson.spaces }}</p>
+                    </div>
+                    <!-- always shown, but greyed out once there are no spaces left -->
+                    <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">
+                        <i class="fa fa-cart-plus"></i> Add to cart
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- one row for each lesson -->
-        <div class="lessons">
-            <div class="lesson" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
+        <!-- cart page -->
+        <div v-else>
+            <h2>Your cart</h2>
+            <div class="cart-item" v-for="lesson in lessonsInCart" v-bind:key="lesson.id">
                 <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
-                <div class="lesson-info">
-                    <h2 v-text="lesson.subject"></h2>
-                    <p><i class="fa fa-map-marker"></i> {{ lesson.location }}</p>
+                <div class="cart-info">
+                    <h3 v-text="lesson.subject"></h3>
+                    <p>{{ lesson.location }}, £{{ lesson.price }} each, {{ cartCount(lesson.id) }} in cart</p>
                 </div>
-                <div class="lesson-numbers">
-                    <p class="price">£{{ lesson.price }}</p>
-                    <p>Spaces left: {{ lesson.spaces }}</p>
-                </div>
-                <!-- always shown, but greyed out once there are no spaces left -->
-                <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">
-                    <i class="fa fa-cart-plus"></i> Add to cart
-                </button>
             </div>
         </div>
     </div>
@@ -62,6 +83,8 @@
             data() {
                 return {
                     sitename: "London Lessons",
+                    // true shows the lessons, false shows the cart
+                    showLessons: true,
                     // one lesson id per space, so [1, 1, 3] is two culinary and one spanish
                     cart: [],
                     // what to sort by, and which way round
@@ -100,6 +123,16 @@
 
                     // slice makes a copy first so the real lessons array keeps its order
                     return this.lessons.slice().sort(compare);
+                },
+                // the lessons that have at least one space in the cart, for the cart page
+                lessonsInCart: function() {
+                    let result = [];
+                    for (let lesson of this.lessons) {
+                        if (this.cartCount(lesson.id) > 0) {
+                            result.push(lesson);
+                        }
+                    }
+                    return result;
                 }
             },
             methods: {
@@ -113,6 +146,18 @@
                 // false once every space of the lesson is gone
                 canAddToCart: function(lesson) {
                     return lesson.spaces > 0;
+                },
+                // how many spaces of one lesson are in the cart
+                cartCount: function(id) {
+                    let count = 0;
+                    for (let cartId of this.cart) {
+                        if (cartId === id) count++;
+                    }
+                    return count;
+                },
+                // swaps between the lessons page and the cart page
+                toggleCart: function() {
+                    this.showLessons = !this.showLessons;
                 }
             }
         });

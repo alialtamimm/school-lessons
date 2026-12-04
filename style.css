@@ -173,3 +173,49 @@ button:disabled:hover {
     color: #555;
     cursor: not-allowed;
 }
+
+/* one row per lesson on the cart page */
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #222;
+}
+
+.cart-item img {
+    width: 180px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.cart-info {
+    flex: 1;
+}
+
+.cart-info h3 {
+    margin: 0 0 4px;
+}
+
+.cart-info p {
+    margin: 0;
+    color: #a0a0a0;
+}
+
+/* on a phone the remove button drops under the details */
+@media (max-width: 700px) {
+    .cart-item {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+    }
+
+    .cart-item img {
+        width: 100%;
+        grid-row: span 2;
+        align-self: start;
+    }
+
+    .cart-item button {
+        justify-self: start;
+    }
+}
