@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -44,6 +44,10 @@
                     <p><i class="fa fa-map-marker"></i> Location: {{ lesson.location }}</p>
                     <p><i class="fa fa-tag"></i> Price: £{{ lesson.price }}</p>
                     <p><i class="fa fa-users"></i> Spaces: {{ lesson.spaces }}</p>
+                    <!-- always shown, but greyed out once there are no spaces left -->
+                    <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">
+                        <i class="fa fa-cart-plus"></i> Add to cart
+                    </button>
                 </div>
             </div>
         </div>
@@ -56,6 +60,8 @@
             data() {
                 return {
                     sitename: "London Lessons",
+                    // one lesson id per space, so [1, 1, 3] is two culinary and one spanish
+                    cart: [],
                     // what to sort by, and which way round
                     sortType: "subject",
                     ascending: true,
@@ -92,6 +98,19 @@
 
                     // slice makes a copy first so the real lessons array keeps its order
                     return this.lessons.slice().sort(compare);
+                }
+            },
+            methods: {
+                // puts one space of a lesson in the cart and takes it off the spaces left
+                addToCart: function(lesson) {
+                    if (this.canAddToCart(lesson)) {
+                        this.cart.push(lesson.id);
+                        lesson.spaces--;
+                    }
+                },
+                // false once every space of the lesson is gone
+                canAddToCart: function(lesson) {
+                    return lesson.spaces > 0;
                 }
             }
         });
