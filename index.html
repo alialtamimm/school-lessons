@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=1">
+    <link rel="stylesheet" href="style.css?v=2">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -21,9 +21,21 @@
         </header>
         <p class="divider">✦</p>
 
+        <!-- sort options, v-model keeps the dropdown in sync with sortType -->
+        <div class="sort">
+            <label>Sort by
+                <select v-model="sortType">
+                    <option value="subject">Subject</option>
+                    <option value="location">Location</option>
+                    <option value="price">Price</option>
+                    <option value="spaces">Spaces</option>
+                </select>
+            </label>
+        </div>
+
         <!-- one card for each lesson -->
         <div class="lessons">
-            <div class="lesson" v-for="lesson in lessons" v-bind:key="lesson.id">
+            <div class="lesson" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                 <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
                 <div class="lesson-info">
                     <h2 v-text="lesson.subject"></h2>
@@ -42,6 +54,8 @@
             data() {
                 return {
                     sitename: "After School Lessons",
+                    // what to sort by
+                    sortType: "subject",
                     // hard coded for now, this moves to the server later
                     lessons: [
                         { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.png" },
@@ -56,6 +70,23 @@
                         { id: 10, subject: "Chinese", location: "Soho", price: 85, spaces: 5, image: "images/chinese.png" }
                     ]
                 };
+            },
+            computed: {
+                // sorted copy of the lessons, vue reruns this when sortType changes
+                sortedLessons: function() {
+                    // copied into a normal variable because "this" doesn't work inside compare
+                    let sortType = this.sortType;
+
+                    function compare(a, b) {
+                        let result = 0;
+                        if (a[sortType] > b[sortType]) result = 1;
+                        if (a[sortType] < b[sortType]) result = -1;
+                        return result;
+                    }
+
+                    // slice makes a copy first so the real lessons array keeps its order
+                    return this.lessons.slice().sort(compare);
+                }
             }
         });
 

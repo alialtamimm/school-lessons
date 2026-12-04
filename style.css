@@ -107,3 +107,34 @@ h1 {
     width: 18px;
     color: #666;
 }
+
+/* sort controls above the cards */
+.sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 20px;
+    color: #a0a0a0;
+}
+
+.sort select {
+    margin-left: 8px;
+}
+
+select,
+input {
+    font-family: inherit;
+    font-size: 15px;
+    background: #121212;
+    color: #e6e6e6;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+select:focus,
+input:focus {
+    outline: none;
+    border-color: #888;
+}
