@@ -65,7 +65,7 @@ h1 {
 
 .lesson {
     display: grid;
-    grid-template-columns: 120px 1fr 150px 140px;
+    grid-template-columns: 180px 1fr 150px 140px;
     align-items: center;
     gap: 24px;
     padding: 14px 0;
@@ -101,7 +101,7 @@ h1 {
 /* on a phone the numbers and button drop under the subject */
 @media (max-width: 700px) {
     .lesson {
-        grid-template-columns: 96px 1fr;
+        grid-template-columns: 120px 1fr;
         gap: 6px 16px;
     }
 
