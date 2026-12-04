@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>After School Lessons</title>
+    <title>London Lessons</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -16,12 +16,12 @@
         <header>
             <div>
                 <h1 v-text="sitename"></h1>
-                <p class="tagline">Weekly after-school classes across London</p>
+                <p class="tagline">Book afternoon classes across the city</p>
             </div>
         </header>
         <p class="divider">✦</p>
 
-        <!-- sort options, v-model keeps the dropdown in sync with sortType -->
+        <!-- sort options, v-model keeps these in sync with sortType and ascending -->
         <div class="sort">
             <label>Sort by
                 <select v-model="sortType">
@@ -31,6 +31,8 @@
                     <option value="spaces">Spaces</option>
                 </select>
             </label>
+            <label><input type="radio" v-bind:value="true" v-model="ascending"> Ascending</label>
+            <label><input type="radio" v-bind:value="false" v-model="ascending"> Descending</label>
         </div>
 
         <!-- one card for each lesson -->
@@ -53,9 +55,10 @@
         const app = createApp({
             data() {
                 return {
-                    sitename: "After School Lessons",
-                    // what to sort by
+                    sitename: "London Lessons",
+                    // what to sort by, and which way round
                     sortType: "subject",
+                    ascending: true,
                     // hard coded for now, this moves to the server later
                     lessons: [
                         { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.png" },
@@ -72,15 +75,18 @@
                 };
             },
             computed: {
-                // sorted copy of the lessons, vue reruns this when sortType changes
+                // sorted copy of the lessons, vue reruns this when sortType or ascending change
                 sortedLessons: function() {
-                    // copied into a normal variable because "this" doesn't work inside compare
+                    // copied into normal variables because "this" doesn't work inside compare
                     let sortType = this.sortType;
+                    let ascending = this.ascending;
 
                     function compare(a, b) {
                         let result = 0;
                         if (a[sortType] > b[sortType]) result = 1;
                         if (a[sortType] < b[sortType]) result = -1;
+                        // flip it for descending
+                        if (!ascending) result = -result;
                         return result;
                     }
 

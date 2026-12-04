@@ -138,3 +138,7 @@ input:focus {
     outline: none;
     border-color: #888;
 }
+
+input[type="radio"] {
+    accent-color: #e6e6e6;
+}
