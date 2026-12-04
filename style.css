@@ -1,0 +1,109 @@
+/* dark like noctear, inter for text and space grotesk for headings */
+body {
+    font-family: "Inter", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 auto;
+    max-width: 1100px;
+    padding: 28px 20px;
+    background: #0a0a0a;
+    color: #e6e6e6;
+}
+
+h1, h2, h3 {
+    font-family: "Space Grotesk", Arial, sans-serif;
+}
+
+/* title on the left, cart button on the right */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+h1 {
+    font-size: 40px;
+    font-weight: 700;
+    margin: 0;
+    color: #f2f2f2;
+}
+
+.tagline {
+    margin: 4px 0 0;
+    color: #8a8a8a;
+}
+
+/* thin line with a star in the middle */
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #555;
+    margin: 20px 0 24px;
+}
+
+.divider::before {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #333);
+}
+
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #333, transparent);
+}
+
+/* cards sit in a grid that wraps on smaller screens */
+.lessons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.lesson {
+    background: #121212;
+    border: 1px solid #242424;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+/* lifts a little when you hover over it */
+.lesson:hover {
+    transform: translateY(-4px);
+    border-color: #3a3a3a;
+}
+
+/* every photo gets cropped to the same shape so the cards line up */
+.lesson img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.lesson-info {
+    padding: 14px 16px 16px;
+}
+
+.lesson h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.lesson p {
+    margin: 3px 0;
+    color: #a0a0a0;
+    font-size: 15px;
+}
+
+/* icons get their own little column so the text lines up */
+.lesson p i {
+    width: 18px;
+    color: #666;
+}

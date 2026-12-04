@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After School Lessons</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+    <link rel="stylesheet" href="style.css?v=1">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+
+    <div id="app">
+        <header>
+            <div>
+                <h1 v-text="sitename"></h1>
+                <p class="tagline">Weekly after-school classes across London</p>
+            </div>
+        </header>
+        <p class="divider">✦</p>
+
+        <!-- one card for each lesson -->
+        <div class="lessons">
+            <div class="lesson" v-for="lesson in lessons" v-bind:key="lesson.id">
+                <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
+                <div class="lesson-info">
+                    <h2 v-text="lesson.subject"></h2>
+                    <p><i class="fa fa-map-marker"></i> Location: {{ lesson.location }}</p>
+                    <p><i class="fa fa-tag"></i> Price: £{{ lesson.price }}</p>
+                    <p><i class="fa fa-users"></i> Spaces: {{ lesson.spaces }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        const { createApp } = Vue;
+
+        const app = createApp({
+            data() {
+                return {
+                    sitename: "After School Lessons",
+                    // hard coded for now, this moves to the server later
+                    lessons: [
+                        { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.png" },
+                        { id: 2, subject: "Audio Engineering", location: "Camden", price: 150, spaces: 5, image: "images/audio-engineering.png" },
+                        { id: 3, subject: "Spanish", location: "Covent Garden", price: 80, spaces: 5, image: "images/spanish.png" },
+                        { id: 4, subject: "Physics", location: "Kensington", price: 95, spaces: 5, image: "images/physics.png" },
+                        { id: 5, subject: "Forensic Science", location: "Kensington", price: 130, spaces: 5, image: "images/forensic-science.png" },
+                        { id: 6, subject: "World History", location: "Westminster", price: 70, spaces: 5, image: "images/world-history.png" },
+                        { id: 7, subject: "Philosophy", location: "Westminster", price: 75, spaces: 5, image: "images/philosophy.png" },
+                        { id: 8, subject: "Photography", location: "Shoreditch", price: 110, spaces: 5, image: "images/photography.png" },
+                        { id: 9, subject: "Videography", location: "Wembley", price: 140, spaces: 5, image: "images/videography.png" },
+                        { id: 10, subject: "Chinese", location: "Soho", price: 85, spaces: 5, image: "images/chinese.png" }
+                    ]
+                };
+            }
+        });
+
+        app.mount("#app");
+    </script>
+
+</body>
+</html>
