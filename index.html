@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -35,20 +35,22 @@
             <label><input type="radio" v-bind:value="false" v-model="ascending"> Descending</label>
         </div>
 
-        <!-- one card for each lesson -->
+        <!-- one row for each lesson -->
         <div class="lessons">
             <div class="lesson" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
                 <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
                 <div class="lesson-info">
                     <h2 v-text="lesson.subject"></h2>
-                    <p><i class="fa fa-map-marker"></i> Location: {{ lesson.location }}</p>
-                    <p><i class="fa fa-tag"></i> Price: £{{ lesson.price }}</p>
-                    <p><i class="fa fa-users"></i> Spaces: {{ lesson.spaces }}</p>
-                    <!-- always shown, but greyed out once there are no spaces left -->
-                    <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">
-                        <i class="fa fa-cart-plus"></i> Add to cart
-                    </button>
+                    <p><i class="fa fa-map-marker"></i> {{ lesson.location }}</p>
                 </div>
+                <div class="lesson-numbers">
+                    <p class="price">£{{ lesson.price }}</p>
+                    <p>Spaces left: {{ lesson.spaces }}</p>
+                </div>
+                <!-- always shown, but greyed out once there are no spaces left -->
+                <button v-on:click="addToCart(lesson)" v-bind:disabled="!canAddToCart(lesson)">
+                    <i class="fa fa-cart-plus"></i> Add to cart
+                </button>
             </div>
         </div>
     </div>

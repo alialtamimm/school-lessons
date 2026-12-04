@@ -25,6 +25,7 @@ header {
 h1 {
     font-size: 40px;
     font-weight: 700;
+    line-height: 1.15;
     margin: 0;
     color: #f2f2f2;
 }
@@ -34,7 +35,14 @@ h1 {
     color: #8a8a8a;
 }
 
-/* thin line with a star in the middle */
+/* smaller title on a phone so the cart button fits next to it */
+@media (max-width: 700px) {
+    h1 {
+        font-size: 30px;
+    }
+}
+
+/* dashed line with a star in the middle */
 .divider {
     display: flex;
     align-items: center;
@@ -43,42 +51,27 @@ h1 {
     margin: 20px 0 24px;
 }
 
-.divider::before {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #333);
-}
-
+.divider::before,
 .divider::after {
     content: "";
     flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, #333, transparent);
+    border-top: 1px dashed #333;
 }
 
-/* cards sit in a grid that wraps on smaller screens */
+/* one row per lesson, like a timetable */
 .lessons {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 18px;
+    border-top: 1px solid #222;
 }
 
 .lesson {
-    background: #121212;
-    border: 1px solid #242424;
-    border-radius: 14px;
-    overflow: hidden;
-    transition: transform 0.2s, border-color 0.2s;
+    display: grid;
+    grid-template-columns: 120px 1fr 150px 140px;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid #222;
 }
 
-/* lifts a little when you hover over it */
-.lesson:hover {
-    transform: translateY(-4px);
-    border-color: #3a3a3a;
-}
-
-/* every photo gets cropped to the same shape so the cards line up */
 .lesson img {
     display: block;
     width: 100%;
@@ -86,29 +79,39 @@ h1 {
     object-fit: cover;
 }
 
-.lesson-info {
-    padding: 14px 16px 16px;
-}
-
 .lesson h2 {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 600;
-    margin: 0 0 8px;
+    margin: 0 0 2px;
 }
 
 .lesson p {
-    margin: 3px 0;
-    color: #a0a0a0;
+    margin: 0;
+    color: #8a8a8a;
     font-size: 15px;
 }
 
-/* icons get their own little column so the text lines up */
-.lesson p i {
-    width: 18px;
-    color: #666;
+.lesson .price {
+    font-family: "Space Grotesk", Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    color: #f2f2f2;
 }
 
-/* sort controls above the cards */
+/* on a phone the numbers and button drop under the subject */
+@media (max-width: 700px) {
+    .lesson {
+        grid-template-columns: 96px 1fr;
+        gap: 6px 16px;
+    }
+
+    .lesson img {
+        grid-row: span 3;
+        align-self: start;
+    }
+}
+
+/* sort controls above the lessons */
 .sort {
     display: flex;
     flex-wrap: wrap;
@@ -129,7 +132,7 @@ input {
     background: #121212;
     color: #e6e6e6;
     border: 1px solid #2e2e2e;
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 7px 10px;
 }
 
@@ -143,34 +146,30 @@ input[type="radio"] {
     accent-color: #e6e6e6;
 }
 
+/* outlined buttons that fill in white when you hover */
 button {
     font-family: inherit;
     font-size: 15px;
     font-weight: 600;
     padding: 9px 16px;
-    border: none;
-    border-radius: 999px;
-    background: #f2f2f2;
-    color: #0a0a0a;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    background: transparent;
+    color: #e6e6e6;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+    white-space: nowrap;
 }
 
 button:hover {
-    background: #ffffff;
-    transform: translateY(-1px);
+    background: #f2f2f2;
+    color: #0a0a0a;
 }
 
 /* dimmed when it can't be clicked */
 button:disabled,
 button:disabled:hover {
-    background: #222;
-    color: #666;
+    background: transparent;
+    border-color: #222;
+    color: #555;
     cursor: not-allowed;
-    transform: none;
-}
-
-.lesson button {
-    margin-top: 12px;
-    width: 100%;
 }
