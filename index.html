@@ -72,6 +72,9 @@
                     <h3 v-text="lesson.subject"></h3>
                     <p>{{ lesson.location }}, £{{ lesson.price }} each, {{ cartCount(lesson.id) }} in cart</p>
                 </div>
+                <button v-on:click="removeFromCart(lesson)">
+                    <i class="fa fa-trash"></i> Remove one
+                </button>
             </div>
         </div>
     </div>
@@ -154,6 +157,18 @@
                         if (cartId === id) count++;
                     }
                     return count;
+                },
+                // takes one space back out of the cart and gives it back to the lesson
+                removeFromCart: function(lesson) {
+                    let index = this.cart.indexOf(lesson.id);
+                    if (index !== -1) {
+                        this.cart.splice(index, 1);
+                        lesson.spaces++;
+                    }
+                    // cart button switches off when the cart is empty, so go back to the lessons
+                    if (this.cart.length === 0) {
+                        this.showLessons = true;
+                    }
                 },
                 // swaps between the lessons page and the cart page
                 toggleCart: function() {
