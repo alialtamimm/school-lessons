@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -86,10 +86,12 @@
                 <label>Name
                     <input type="text" v-model="order.name" placeholder="Letters only">
                 </label>
+                <p class="error" v-if="order.name && !nameIsValid">Name can only have letters</p>
                 <label>Phone
                     <input type="text" v-model="order.phone" placeholder="Numbers only">
                 </label>
-                <!-- always visible, only clickable once the name and phone are filled in -->
+                <p class="error" v-if="order.phone && !phoneIsValid">Phone can only have numbers</p>
+                <!-- always visible, only clickable once the name and phone are both valid -->
                 <button v-on:click="checkout" v-bind:disabled="!canCheckout">
                     <i class="fa fa-check"></i> Checkout
                 </button>
@@ -161,9 +163,16 @@
                     }
                     return result;
                 },
-                // both boxes need something in them
+                // letters only, with single spaces between words so a full name works
+                nameIsValid: function() {
+                    return /^[A-Za-z]+( [A-Za-z]+)*$/.test(this.order.name.trim());
+                },
+                // numbers only
+                phoneIsValid: function() {
+                    return /^[0-9]+$/.test(this.order.phone.trim());
+                },
                 canCheckout: function() {
-                    return this.order.name.trim() !== "" && this.order.phone.trim() !== "";
+                    return this.nameIsValid && this.phoneIsValid;
                 }
             },
             methods: {
