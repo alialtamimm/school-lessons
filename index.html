@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -26,6 +26,9 @@
             </button>
         </header>
         <p class="divider">✦</p>
+
+        <!-- shows after checkout, goes away once they start a new order -->
+        <p class="message" v-if="orderMessage" v-text="orderMessage"></p>
 
         <!-- lessons page -->
         <div v-if="showLessons">
@@ -76,6 +79,21 @@
                     <i class="fa fa-trash"></i> Remove one
                 </button>
             </div>
+
+            <!-- checkout is part of the cart page -->
+            <div class="checkout">
+                <h2>Checkout</h2>
+                <label>Name
+                    <input type="text" v-model="order.name" placeholder="Letters only">
+                </label>
+                <label>Phone
+                    <input type="text" v-model="order.phone" placeholder="Numbers only">
+                </label>
+                <!-- always visible, only clickable once the name and phone are filled in -->
+                <button v-on:click="checkout" v-bind:disabled="!canCheckout">
+                    <i class="fa fa-check"></i> Checkout
+                </button>
+            </div>
         </div>
     </div>
 
@@ -90,21 +108,27 @@
                     showLessons: true,
                     // one lesson id per space, so [1, 1, 3] is two culinary and one spanish
                     cart: [],
+                    // filled in by the checkout form
+                    order: {
+                        name: "",
+                        phone: ""
+                    },
+                    orderMessage: "",
                     // what to sort by, and which way round
                     sortType: "subject",
                     ascending: true,
                     // hard coded for now, this moves to the server later
                     lessons: [
-                        { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.png" },
-                        { id: 2, subject: "Audio Engineering", location: "Camden", price: 150, spaces: 5, image: "images/audio-engineering.png" },
-                        { id: 3, subject: "Spanish", location: "Covent Garden", price: 80, spaces: 5, image: "images/spanish.png" },
-                        { id: 4, subject: "Physics", location: "Kensington", price: 95, spaces: 5, image: "images/physics.png" },
-                        { id: 5, subject: "Forensic Science", location: "Kensington", price: 130, spaces: 5, image: "images/forensic-science.png" },
-                        { id: 6, subject: "World History", location: "Westminster", price: 70, spaces: 5, image: "images/world-history.png" },
-                        { id: 7, subject: "Philosophy", location: "Westminster", price: 75, spaces: 5, image: "images/philosophy.png" },
-                        { id: 8, subject: "Photography", location: "Shoreditch", price: 110, spaces: 5, image: "images/photography.png" },
-                        { id: 9, subject: "Videography", location: "Wembley", price: 140, spaces: 5, image: "images/videography.png" },
-                        { id: 10, subject: "Chinese", location: "Soho", price: 85, spaces: 5, image: "images/chinese.png" }
+                        { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.jpg" },
+                        { id: 2, subject: "Audio Engineering", location: "Camden", price: 150, spaces: 5, image: "images/audio-engineering.jpg" },
+                        { id: 3, subject: "Spanish", location: "Covent Garden", price: 80, spaces: 5, image: "images/spanish.jpeg" },
+                        { id: 4, subject: "Physics", location: "Kensington", price: 95, spaces: 5, image: "images/physics.jpg" },
+                        { id: 5, subject: "Forensic Science", location: "Kensington", price: 130, spaces: 5, image: "images/forensic-science.jpg" },
+                        { id: 6, subject: "World History", location: "Westminster", price: 70, spaces: 5, image: "images/world-history.jpg" },
+                        { id: 7, subject: "Philosophy", location: "Westminster", price: 75, spaces: 5, image: "images/philosophy.jpeg" },
+                        { id: 8, subject: "Photography", location: "Shoreditch", price: 110, spaces: 5, image: "images/photography.webp" },
+                        { id: 9, subject: "Videography", location: "Wembley", price: 140, spaces: 5, image: "images/videography.jpg" },
+                        { id: 10, subject: "Chinese", location: "Soho", price: 85, spaces: 5, image: "images/chinese.jpg" }
                     ]
                 };
             },
@@ -136,6 +160,10 @@
                         }
                     }
                     return result;
+                },
+                // both boxes need something in them
+                canCheckout: function() {
+                    return this.order.name.trim() !== "" && this.order.phone.trim() !== "";
                 }
             },
             methods: {
@@ -144,6 +172,8 @@
                     if (this.canAddToCart(lesson)) {
                         this.cart.push(lesson.id);
                         lesson.spaces--;
+                        // starting a new order, so hide the last confirmation
+                        this.orderMessage = "";
                     }
                 },
                 // false once every space of the lesson is gone
@@ -173,6 +203,15 @@
                 // swaps between the lessons page and the cart page
                 toggleCart: function() {
                     this.showLessons = !this.showLessons;
+                },
+                // for now this just confirms the order, it gets sent to the server later
+                checkout: function() {
+                    this.orderMessage = "Thanks " + this.order.name.trim() + ", your order has been submitted.";
+                    this.cart = [];
+                    this.order.name = "";
+                    this.order.phone = "";
+                    // cart's empty now so its button switches off, go back to the lessons
+                    this.showLessons = true;
                 }
             }
         });

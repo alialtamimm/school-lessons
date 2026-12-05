@@ -219,3 +219,37 @@ button:disabled:hover {
         justify-self: start;
     }
 }
+
+.checkout {
+    border: 1px solid #222;
+    border-radius: 4px;
+    padding: 18px;
+    max-width: 420px;
+    margin-top: 28px;
+}
+
+.checkout h2 {
+    margin-top: 0;
+}
+
+.checkout label {
+    display: block;
+    margin-bottom: 12px;
+    color: #a0a0a0;
+}
+
+.checkout input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    box-sizing: border-box;
+}
+
+/* green confirmation after checkout */
+.message {
+    border: 1px solid #2f5e3d;
+    background: #0f1f14;
+    color: #8fd19e;
+    border-radius: 4px;
+    padding: 10px 14px;
+}
