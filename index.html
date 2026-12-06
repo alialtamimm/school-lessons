@@ -243,9 +243,22 @@
                     };
                     await fetch(SERVER_URL + "/orders", options);
                 },
-                // saves the order on the server, then empties the cart and says thanks
+                // tells the server the new number of spaces left for one lesson
+                updateSpaces: async function(lesson) {
+                    const options = {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ spaces: lesson.spaces })
+                    };
+                    await fetch(SERVER_URL + "/lessons/" + lesson._id, options);
+                },
+                // saves the order and the new spaces on the server, then empties the cart and says thanks
                 checkout: async function() {
                     await this.postOrder();
+                    // spaces already went down when lessons were added to the cart, this saves those numbers
+                    for (let lesson of this.lessonsInCart) {
+                        await this.updateSpaces(lesson);
+                    }
                     this.orderMessage = "Thanks " + this.order.name.trim() + ", your order has been submitted.";
                     this.cart = [];
                     this.order.name = "";
