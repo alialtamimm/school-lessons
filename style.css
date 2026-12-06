@@ -111,6 +111,18 @@ h1 {
     }
 }
 
+/* search box above the sort controls */
+.search {
+    margin-bottom: 14px;
+    color: #a0a0a0;
+}
+
+.search input {
+    margin-left: 8px;
+    width: 320px;
+    max-width: 70%;
+}
+
 /* sort controls above the lessons */
 .sort {
     display: flex;

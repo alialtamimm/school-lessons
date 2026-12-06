@@ -7,7 +7,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </head>
 <body>
@@ -32,6 +32,13 @@
 
         <!-- lessons page -->
         <div v-if="showLessons">
+            <!-- search box, what's typed is sent to the server and only the lessons it finds are shown -->
+            <div class="search">
+                <label>Search
+                    <input type="text" v-model="searchText" placeholder="Subject, location, price or spaces">
+                </label>
+            </div>
+
             <!-- sort options, v-model keeps these in sync with sortType and ascending -->
             <div class="sort">
                 <label>Sort by
@@ -48,6 +55,9 @@
 
             <!-- shows until the lessons arrive from the server -->
             <p v-if="lessons.length === 0">Loading lessons...</p>
+
+            <!-- the server found nothing for what was typed -->
+            <p v-if="searchIDs !== null && searchIDs.length === 0">No lessons match "{{ searchText.trim() }}".</p>
 
             <!-- one row for each lesson -->
             <div class="lessons">
@@ -125,6 +135,10 @@
                     // what to sort by, and which way round
                     sortType: "subject",
                     ascending: true,
+                    // what's typed in the search box
+                    searchText: "",
+                    // ids of the lessons the server found, null means there's no search so show them all
+                    searchIDs: null,
                     // filled in from the server when the page loads
                     lessons: []
                 };
@@ -134,7 +148,20 @@
                 this.fetchLessons();
             },
             computed: {
-                // sorted copy of the lessons, vue reruns this when sortType or ascending change
+                // every lesson, or just the ones the server found if there's a search
+                shownLessons: function() {
+                    if (this.searchIDs === null) {
+                        return this.lessons;
+                    }
+                    let result = [];
+                    for (let lesson of this.lessons) {
+                        if (this.searchIDs.includes(lesson.id)) {
+                            result.push(lesson);
+                        }
+                    }
+                    return result;
+                },
+                // sorted copy of the lessons being shown, vue reruns this when the sort or the search changes
                 sortedLessons: function() {
                     // copied into normal variables because "this" doesn't work inside compare
                     let sortType = this.sortType;
@@ -150,7 +177,7 @@
                     }
 
                     // slice makes a copy first so the real lessons array keeps its order
-                    return this.lessons.slice().sort(compare);
+                    return this.shownLessons.slice().sort(compare);
                 },
                 // the lessons that have at least one space in the cart, for the cart page
                 lessonsInCart: function() {
@@ -174,12 +201,39 @@
                     return this.nameIsValid && this.phoneIsValid;
                 }
             },
+            // watch runs a function whenever that piece of data changes, so this searches as you type
+            watch: {
+                searchText: function() {
+                    this.searchLessons();
+                }
+            },
             methods: {
                 // gets every lesson from the server and puts them on the page
                 fetchLessons: async function() {
                     const url = SERVER_URL + "/lessons";
                     let response = await fetch(url);
                     this.lessons = await response.json();
+                },
+                // asks the server which lessons match what's typed, the server does the actual searching
+                searchLessons: async function() {
+                    const text = this.searchText.trim();
+                    // empty box, so show every lesson again
+                    if (text === "") {
+                        this.searchIDs = null;
+                        return;
+                    }
+                    // encodeURIComponent makes spaces and things like & safe to put in the address
+                    const url = SERVER_URL + "/search?q=" + encodeURIComponent(text);
+                    let response = await fetch(url);
+                    let results = await response.json();
+                    // if they kept typing while this was loading, a newer search is on its way, so skip this one
+                    if (text !== this.searchText.trim()) return;
+                    // only the ids are kept, the lessons on the page already have the cart taken off their spaces
+                    let ids = [];
+                    for (let lesson of results) {
+                        ids.push(lesson.id);
+                    }
+                    this.searchIDs = ids;
                 },
                 // the images live on the server now, so put its address in front of the file name
                 imageAddress: function(lesson) {
