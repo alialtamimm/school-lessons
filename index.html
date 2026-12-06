@@ -41,6 +41,13 @@
 
             <!-- sort options, v-model keeps these in sync with sortType and ascending -->
             <div class="sort">
+                <!-- picking a teacher shows only the lessons they teach -->
+                <label>Teacher
+                    <select v-model="teacherID">
+                        <option value="">All teachers</option>
+                        <option v-for="teacher in teachers" v-bind:key="teacher.id" v-bind:value="teacher.id">{{ teacher.firstName }} {{ teacher.lastName }}</option>
+                    </select>
+                </label>
                 <label>Sort by
                     <select v-model="sortType">
                         <option value="subject">Subject</option>
@@ -57,7 +64,7 @@
             <p v-if="lessons.length === 0">Loading lessons...</p>
 
             <!-- the server found nothing for what was typed -->
-            <p v-if="searchIDs !== null && searchIDs.length === 0">No lessons match "{{ searchText.trim() }}".</p>
+            <p v-if="searchIDs !== null && shownLessons.length === 0">No lessons match "{{ searchText.trim() }}".</p>
 
             <!-- one row for each lesson -->
             <div class="lessons">
@@ -139,23 +146,30 @@
                     searchText: "",
                     // ids of the lessons the server found, null means there's no search so show them all
                     searchIDs: null,
+                    // every teacher from the server, for the teacher dropdown
+                    teachers: [],
+                    // the chosen teacher's id, "" means all teachers
+                    teacherID: "",
+                    // ids of the chosen teacher's lessons, null means no teacher is picked so show them all
+                    teacherLessonIDs: null,
                     // filled in from the server when the page loads
                     lessons: []
                 };
             },
-            // runs once when the app starts, so the lessons load straight away
+            // runs once when the app starts, so the lessons and teachers load straight away
             created() {
                 this.fetchLessons();
+                this.fetchTeachers();
             },
             computed: {
-                // every lesson, or just the ones the server found if there's a search
+                // the lessons that fit the search and the chosen teacher, every lesson if neither is used
                 shownLessons: function() {
-                    if (this.searchIDs === null) {
-                        return this.lessons;
-                    }
                     let result = [];
                     for (let lesson of this.lessons) {
-                        if (this.searchIDs.includes(lesson.id)) {
+                        // null means that one isn't being used, so every lesson passes it
+                        const fitsSearch = this.searchIDs === null || this.searchIDs.includes(lesson.id);
+                        const fitsTeacher = this.teacherLessonIDs === null || this.teacherLessonIDs.includes(lesson.id);
+                        if (fitsSearch && fitsTeacher) {
                             result.push(lesson);
                         }
                     }
@@ -205,6 +219,10 @@
             watch: {
                 searchText: function() {
                     this.searchLessons();
+                },
+                // picking someone in the teacher dropdown asks the server for their lessons
+                teacherID: function() {
+                    this.fetchTeacherLessons();
                 }
             },
             methods: {
@@ -213,6 +231,31 @@
                     const url = SERVER_URL + "/lessons";
                     let response = await fetch(url);
                     this.lessons = await response.json();
+                },
+                // gets every teacher for the dropdown
+                fetchTeachers: async function() {
+                    const url = SERVER_URL + "/teachers";
+                    let response = await fetch(url);
+                    this.teachers = await response.json();
+                },
+                // asks the server which lessons the chosen teacher teaches
+                fetchTeacherLessons: async function() {
+                    const id = this.teacherID;
+                    // all teachers picked, so stop filtering
+                    if (id === "") {
+                        this.teacherLessonIDs = null;
+                        return;
+                    }
+                    const url = SERVER_URL + "/teachers/" + id + "/lessons";
+                    let response = await fetch(url);
+                    let results = await response.json();
+                    // if they picked someone else while this was loading, skip this one
+                    if (id !== this.teacherID) return;
+                    let ids = [];
+                    for (let lesson of results) {
+                        ids.push(lesson.id);
+                    }
+                    this.teacherLessonIDs = ids;
                 },
                 // asks the server which lessons match what's typed, the server does the actual searching
                 searchLessons: async function() {
