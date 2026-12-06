@@ -222,8 +222,30 @@
                 toggleCart: function() {
                     this.showLessons = !this.showLessons;
                 },
-                // for now this just confirms the order, it gets sent to the server later
-                checkout: function() {
+                // sends the order to the server, one lesson id per kind of lesson with how many spaces of each
+                postOrder: async function() {
+                    let lessonIDs = [];
+                    let spaces = [];
+                    for (let lesson of this.lessonsInCart) {
+                        lessonIDs.push(lesson.id);
+                        spaces.push(this.cartCount(lesson.id));
+                    }
+                    const newOrder = {
+                        name: this.order.name.trim(),
+                        phone: this.order.phone.trim(),
+                        lessonIDs: lessonIDs,
+                        spaces: spaces
+                    };
+                    const options = {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(newOrder)
+                    };
+                    await fetch(SERVER_URL + "/orders", options);
+                },
+                // saves the order on the server, then empties the cart and says thanks
+                checkout: async function() {
+                    await this.postOrder();
                     this.orderMessage = "Thanks " + this.order.name.trim() + ", your order has been submitted.";
                     this.cart = [];
                     this.order.name = "";
