@@ -46,10 +46,13 @@
                 <label><input type="radio" v-bind:value="false" v-model="ascending"> Descending</label>
             </div>
 
+            <!-- shows until the lessons arrive from the server -->
+            <p v-if="lessons.length === 0">Loading lessons...</p>
+
             <!-- one row for each lesson -->
             <div class="lessons">
                 <div class="lesson" v-for="lesson in sortedLessons" v-bind:key="lesson.id">
-                    <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
+                    <img v-bind:src="imageAddress(lesson)" v-bind:alt="lesson.subject">
                     <div class="lesson-info">
                         <h2 v-text="lesson.subject"></h2>
                         <p><i class="fa fa-map-marker"></i> {{ lesson.location }}</p>
@@ -70,7 +73,7 @@
         <div v-else>
             <h2>Your cart</h2>
             <div class="cart-item" v-for="lesson in lessonsInCart" v-bind:key="lesson.id">
-                <img v-bind:src="lesson.image" v-bind:alt="lesson.subject">
+                <img v-bind:src="imageAddress(lesson)" v-bind:alt="lesson.subject">
                 <div class="cart-info">
                     <h3 v-text="lesson.subject"></h3>
                     <p>{{ lesson.location }}, £{{ lesson.price }} each, {{ cartCount(lesson.id) }} in cart</p>
@@ -102,6 +105,9 @@
     <script type="module">
         const { createApp } = Vue;
 
+        // where the server is, changes to the render address once it's live
+        const SERVER_URL = "http://localhost:3000";
+
         const app = createApp({
             data() {
                 return {
@@ -119,20 +125,13 @@
                     // what to sort by, and which way round
                     sortType: "subject",
                     ascending: true,
-                    // hard coded for now, this moves to the server later
-                    lessons: [
-                        { id: 1, subject: "Culinary", location: "Soho", price: 120, spaces: 5, image: "images/culinary.jpg" },
-                        { id: 2, subject: "Audio Engineering", location: "Camden", price: 150, spaces: 5, image: "images/audio-engineering.jpg" },
-                        { id: 3, subject: "Spanish", location: "Covent Garden", price: 80, spaces: 5, image: "images/spanish.jpeg" },
-                        { id: 4, subject: "Physics", location: "Kensington", price: 95, spaces: 5, image: "images/physics.jpg" },
-                        { id: 5, subject: "Forensic Science", location: "Kensington", price: 130, spaces: 5, image: "images/forensic-science.jpg" },
-                        { id: 6, subject: "World History", location: "Westminster", price: 70, spaces: 5, image: "images/world-history.jpg" },
-                        { id: 7, subject: "Philosophy", location: "Westminster", price: 75, spaces: 5, image: "images/philosophy.jpeg" },
-                        { id: 8, subject: "Photography", location: "Shoreditch", price: 110, spaces: 5, image: "images/photography.webp" },
-                        { id: 9, subject: "Videography", location: "Wembley", price: 140, spaces: 5, image: "images/videography.jpg" },
-                        { id: 10, subject: "Chinese", location: "Soho", price: 85, spaces: 5, image: "images/chinese.jpg" }
-                    ]
+                    // filled in from the server when the page loads
+                    lessons: []
                 };
+            },
+            // runs once when the app starts, so the lessons load straight away
+            created() {
+                this.fetchLessons();
             },
             computed: {
                 // sorted copy of the lessons, vue reruns this when sortType or ascending change
@@ -176,6 +175,16 @@
                 }
             },
             methods: {
+                // gets every lesson from the server and puts them on the page
+                fetchLessons: async function() {
+                    const url = SERVER_URL + "/lessons";
+                    let response = await fetch(url);
+                    this.lessons = await response.json();
+                },
+                // the images live on the server now, so put its address in front of the file name
+                imageAddress: function(lesson) {
+                    return SERVER_URL + "/" + lesson.image;
+                },
                 // puts one space of a lesson in the cart and takes it off the spaces left
                 addToCart: function(lesson) {
                     if (this.canAddToCart(lesson)) {
