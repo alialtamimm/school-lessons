@@ -73,6 +73,8 @@
                     <div class="lesson-info">
                         <h2 v-text="lesson.subject"></h2>
                         <p><i class="fa fa-map-marker"></i> {{ lesson.location }}</p>
+                        <!-- only shows once the teachers have loaded -->
+                        <p v-if="teacherName(lesson)"><i class="fa fa-user"></i> Taught by {{ teacherName(lesson) }}</p>
                     </div>
                     <div class="lesson-numbers">
                         <p class="price">£{{ lesson.price }}</p>
@@ -237,6 +239,15 @@
                     const url = SERVER_URL + "/teachers";
                     let response = await fetch(url);
                     this.teachers = await response.json();
+                },
+                // the name of whoever teaches this lesson, empty until the teachers have loaded
+                teacherName: function(lesson) {
+                    for (let teacher of this.teachers) {
+                        if (teacher.lessonIDs.includes(lesson.id)) {
+                            return teacher.firstName + " " + teacher.lastName;
+                        }
+                    }
+                    return "";
                 },
                 // asks the server which lessons the chosen teacher teaches
                 fetchTeacherLessons: async function() {
